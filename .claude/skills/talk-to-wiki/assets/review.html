@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pestlande: Änderungsplan</title>
+<style>
+:root{--bg:#14161a;--panel:#1d2026;--line:#2e333c;--text:#e6e8ec;--muted:#9aa3b2;--add:#1f4d33;--del:#5a2323;--ok:#3fb27f;--no:#e5645c;--edit:#e0a93b;--accent:#7aa2ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 -apple-system,system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:24px 20px 140px}
+h1{margin:0 0 4px;font-size:22px}
+.meta{color:var(--muted);font-size:13px;margin-bottom:16px}
+.summary{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;margin-bottom:16px;overflow:hidden}
+.card header{display:flex;gap:10px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.badge{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:2px 8px;border-radius:99px;background:#2a3140;color:var(--accent)}
+.badge.trash{background:#4a2222;color:var(--no)}
+.badge.create{background:#1f4033;color:var(--ok)}
+.card h2{margin:0;font-size:16px;flex:1}
+.body{padding:14px 16px}
+.label{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05em;margin:12px 0 4px}
+blockquote{margin:0;padding:8px 12px;border-left:3px solid var(--accent);background:#181b21;color:#cfd5e0}
+.diff{font:13px/1.45 ui-monospace,Menlo,monospace;background:#101216;border:1px solid var(--line);border-radius:8px;overflow:auto;max-height:420px}
+.diff div{padding:0 10px;white-space:pre-wrap;word-break:break-word}
+.diff .add{background:var(--add)}
+.diff .del{background:var(--del)}
+.diff .same{color:var(--muted)}
+.choices{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.choices label{cursor:pointer;border:1px solid var(--line);border-radius:8px;padding:6px 14px;user-select:none}
+.choices input{display:none}
+.choices input:checked+span.ja{color:var(--ok);font-weight:700}
+.choices input:checked+span.nein{color:var(--no);font-weight:700}
+.choices input:checked+span.aendern{color:var(--edit);font-weight:700}
+textarea{width:100%;margin-top:10px;background:#101216;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;min-height:60px}
+.questions li{margin:4px 0}
+footer{position:fixed;left:0;right:0;bottom:0;background:#0e1013;border-top:1px solid var(--line);padding:12px 20px}
+footer .inner{max-width:1100px;margin:0 auto;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+footer .state{flex:1;color:var(--muted);font-size:14px;min-width:200px}
+button{background:var(--accent);color:#0b1020;border:0;border-radius:8px;padding:10px 18px;font:inherit;font-weight:700;cursor:pointer}
+button:disabled{background:#2a3140;color:#6c7586;cursor:not-allowed}
+</style>
+</head>
+<body>
+<main>
+<h1 id="title"></h1>
+<div class="meta" id="meta"></div>
+<div class="summary" id="summary"></div>
+<div id="questionsBox"></div>
+<div id="changes"></div>
+<div class="card"><div class="body">
+<div class="label" style="margin-top:0">Gesamtkommentar (optional)</div>
+<textarea id="globalComment" placeholder="Zusätzlicher Kontext für den nächsten Durchlauf"></textarea>
+</div></div>
+</main>
+<footer><div class="inner">
+<div class="state" id="state"></div>
+<button id="copyButton" disabled>Entscheidung kopieren</button>
+</div></footer>
+<script id="planData" type="application/json">__PLAN_JSON__</script>
+<script>
+const plan = JSON.parse(document.getElementById('planData').textContent)
+const storageKey = 'pestlande-plan-' + plan.planId + '-v' + plan.version
+const typeLabels = {update:'Seite ändern',create:'Seite anlegen',move:'Seite verschieben',trash:'In den Papierkorb',restore:'Wiederherstellen'}
+const decisionLabels = {ja:'Übernehmen',nein:'Ablehnen',aendern:'Ändern'}
+const decisions = JSON.parse(localStorage.getItem(storageKey) || '{}')
+const comments = JSON.parse(localStorage.getItem(storageKey + '-comments') || '{}')
+const scrolledToEnd = {value: false}
+
+function el(tag, attributes, children) {
+  const node = document.createElement(tag)
+  Object.entries(attributes || {}).forEach(([key, value]) => {
+    if (key === 'class') node.className = value
+    else if (key === 'text') node.textContent = value
+    else node.setAttribute(key, value)
+  })
+  ;(children || []).forEach(child => node.appendChild(child))
+  return node
+}
+
+function lineDiff(beforeText, afterText) {
+  const before = beforeText.split('\n')
+  const after = afterText.split('\n')
+  const table = Array.from({length: before.length + 1}, () => new Array(after.length + 1).fill(0))
+  for (let i = before.length - 1; i >= 0; i--) {
+    for (let j = after.length - 1; j >= 0; j--) {
+      table[i][j] = before[i] === after[j] ? table[i+1][j+1] + 1 : Math.max(table[i+1][j], table[i][j+1])
+    }
+  }
+  const rows = []
+  let i = 0
+  let j = 0
+  while (i < before.length && j < after.length) {
+    if (before[i] === after[j]) { rows.push({kind:'same', text:before[i]}); i++; j++ }
+    else if (table[i+1][j] >= table[i][j+1]) { rows.push({kind:'del', text:before[i]}); i++ }
+    else { rows.push({kind:'add', text:after[j]}); j++ }
+  }
+  while (i < before.length) rows.push({kind:'del', text:before[i++]})
+  while (j < after.length) rows.push({kind:'add', text:after[j++]})
+  return rows
+}
+
+function diffBox(beforeText, afterText) {
+  const box = el('div', {class:'diff'})
+  const rows = beforeText === undefined
+    ? afterText.split('\n').map(text => ({kind:'add', text}))
+    : lineDiff(beforeText, afterText)
+  rows.forEach(row => {
+    const prefix = row.kind === 'add' ? '+ ' : row.kind === 'del' ? '- ' : '  '
+    box.appendChild(el('div', {class:row.kind, text:prefix + row.text}))
+  })
+  return box
+}
+
+function section(label, content) {
+  return [el('div', {class:'label', text:label}), content]
+}
+
+function renderChange(change) {
+  const card = el('section', {class:'card', id:'change-' + change.id})
+  const header = el('header', {}, [
+    el('span', {class:'badge ' + change.type, text:typeLabels[change.type]}),
+    el('h2', {text:change.id + ' · ' + change.title})
+  ])
+  const body = el('div', {class:'body'})
+  const append = nodes => nodes.forEach(node => body.appendChild(node))
+  if (change.pageUrl) append(section('Seite', el('div', {text:change.pageUrl})))
+  if (change.parentUrl) append(section('Unter', el('div', {text:change.parentUrl})))
+  if (change.newTitle) append(section('Neuer Titel', el('div', {text:change.newTitle})))
+  append(section('Warum', el('div', {text:change.rationale})))
+  append(section('Beleg aus dem Gespräch', el('blockquote', {text:change.evidence})))
+  if (change.type === 'update') append(section('Änderung am Seiteninhalt', diffBox(change.before, change.after)))
+  if (change.type === 'create') append(section('Neuer Inhalt', diffBox(undefined, change.after)))
+  if (change.risk) append(section('Risiko', el('div', {text:change.risk})))
+  const choices = el('div', {class:'choices'})
+  Object.entries(decisionLabels).forEach(([value, label]) => {
+    const input = el('input', {type:'radio', name:'d-' + change.id, value})
+    if (decisions[change.id] === value) input.checked = true
+    input.addEventListener('change', () => { decisions[change.id] = value; persist(); refresh() })
+    choices.appendChild(el('label', {}, [input, el('span', {class:value, text:label})]))
+  })
+  body.appendChild(choices)
+  const note = el('textarea', {placeholder:'Anmerkung zu ' + change.id + ' (bei "Ändern" Pflicht)'})
+  note.value = comments[change.id] || ''
+  note.addEventListener('input', () => { comments[change.id] = note.value; persist(); refresh() })
+  body.appendChild(note)
+  card.appendChild(header)
+  card.appendChild(body)
+  return card
+}
+
+function persist() {
+  localStorage.setItem(storageKey, JSON.stringify(decisions))
+  localStorage.setItem(storageKey + '-comments', JSON.stringify(comments))
+}
+
+function missingDecisions() {
+  return plan.changes.filter(change => !decisions[change.id])
+}
+
+function incompleteEdits() {
+  return plan.changes.filter(change => decisions[change.id] === 'aendern' && !(comments[change.id] || '').trim())
+}
+
+function buildDecisionText() {
+  const lines = ['FREIGABE ' + plan.planId + ' v' + plan.version]
+  plan.changes.forEach(change => {
+    const comment = (comments[change.id] || '').trim().replace(/\s*\n\s*/g, ' ')
+    const base = change.id + ': ' + decisions[change.id]
+    lines.push(comment ? base + ' | ' + comment : base)
+  })
+  const globalNote = document.getElementById('globalComment').value.trim().replace(/\s*\n\s*/g, ' ')
+  if (globalNote) lines.push('GESAMT | ' + globalNote)
+  return lines.join('\n')
+}
+
+function refresh() {
+  const state = document.getElementById('state')
+  const button = document.getElementById('copyButton')
+  const missing = missingDecisions()
+  const incomplete = incompleteEdits()
+  const ready = missing.length === 0 && incomplete.length === 0 && scrolledToEnd.value
+  button.disabled = !ready
+  if (missing.length) state.textContent = missing.length + ' von ' + plan.changes.length + ' Änderungen ohne Entscheidung'
+  else if (incomplete.length) state.textContent = 'Bei "Ändern" fehlt die Anmerkung: ' + incomplete.map(change => change.id).join(', ')
+  else if (!scrolledToEnd.value) state.textContent = 'Bis zum Ende der Seite scrollen'
+  else state.textContent = 'Alle Entscheidungen getroffen. Kopieren und im Chat einfügen.'
+}
+
+function init() {
+  document.getElementById('title').textContent = 'Änderungsplan Pestlande (PM) · v' + plan.version
+  document.getElementById('meta').textContent = 'Plan ' + plan.planId + ' · Quelle: ' + plan.source
+  document.getElementById('summary').textContent = plan.summary
+  if ((plan.openQuestions || []).length) {
+    const list = el('ul', {class:'questions'}, plan.openQuestions.map(question => el('li', {text:question})))
+    document.getElementById('questionsBox').appendChild(el('div', {class:'summary'}, [el('strong', {text:'Offene Fragen'}), list]))
+  }
+  const container = document.getElementById('changes')
+  plan.changes.forEach(change => container.appendChild(renderChange(change)))
+  document.getElementById('globalComment').addEventListener('input', refresh)
+  window.addEventListener('scroll', () => {
+    if (window.innerHeight + window.scrollY >= document.body.scrollHeight - 40) { scrolledToEnd.value = true; refresh() }
+  })
+  if (document.body.scrollHeight <= window.innerHeight + 40) scrolledToEnd.value = true
+  document.getElementById('copyButton').addEventListener('click', async () => {
+    const text = buildDecisionText()
+    await navigator.clipboard.writeText(text)
+    document.getElementById('state').textContent = 'Kopiert. Jetzt im Chat einfügen.'
+  })
+  refresh()
+}
+init()
+</script>
+</body>
+</html>
