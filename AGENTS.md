@@ -7,17 +7,20 @@ Das Campaign-Wiki läuft auf Docmost unter `https://notes.chadam.saarland`. Agen
 | Dienst | Adresse | Anmeldung |
 | --- | --- | --- |
 | Docmost (Weboberfläche) | `https://notes.chadam.saarland` | eigene Docmost-Konten, kein Pangolin-SSO |
-| MCP-Server | `https://mcp-notes.chadam.saarland/mcp` | Pangolin-Login über OAuth 2.1 |
+| MCP-Server | `https://mcp-notes.chadam.saarland/mcp` | Docmost-Konto über OAuth 2.1, kein Pangolin-SSO |
 
 Beide Adressen sind aus dem Internet erreichbar. Ohne gültige Anmeldung liefern sie keine Inhalte.
 
 ## Anmeldung
 
-- Die Weboberfläche ist nur durch Docmost-Konten geschützt, weil Docmost die Pangolin-Identität nicht übernehmen kann.
-- Der MCP-Server ist ein eigener OAuth-2.1-Server. Die Anmeldung läuft über den Pangolin-Login.
-- Verbinden darf nur, wer in Pangolin die Rolle `notes-mcp` hat.
+- Der MCP-Server ist ein eigener OAuth-2.1-Server. Seine Anmeldeseite fragt E-Mail und Passwort des Docmost-Kontos ab und prüft sie bei Docmost.
+- Verbinden darf jeder mit einem Docmost-Konto. Es gibt keine eigenen MCP-Passwörter und keine Pangolin-Rolle.
+- Alle Aufrufe laufen mit den Rechten dieses Users. Über den MCP ist nie mehr sichtbar oder änderbar als in Docmost selbst, private Spaces nur für Mitglieder.
+- Wird das Konto in Docmost deaktiviert oder gelöscht, endet der Zugriff sofort.
+- Konten mit Zwei-Faktor-Anmeldung werden nicht unterstützt.
+- Nach fünf falschen Anmeldungen für eine E-Mail ist die Anmeldung 15 Minuten gesperrt.
 - Eine Anmeldung gilt höchstens 7 Tage, danach ist ein neuer Login nötig.
-- Der MCP handelt als Docmost-Owner und sieht deshalb auch private Spaces.
+- Die Weboberfläche ist ebenfalls nur durch Docmost-Konten geschützt.
 - Es gibt keine Passwörter, Tokens oder API-Schlüssel in diesem Repository und es dürfen keine hineingelegt werden.
 
 ## Verbinden
@@ -28,7 +31,7 @@ Claude Code:
 claude mcp add --transport http notes https://mcp-notes.chadam.saarland/mcp
 ```
 
-Danach in einer interaktiven Sitzung `/mcp` öffnen, `notes` wählen und den Pangolin-Login im Browser abschließen. Andere MCP-Clients tragen dieselbe Adresse als Streamable-HTTP-Server ein und folgen dem OAuth-Ablauf.
+Danach in einer interaktiven Sitzung `/mcp` öffnen, `notes` wählen und im Browser mit dem Docmost-Konto anmelden. Andere MCP-Clients tragen dieselbe Adresse als Streamable-HTTP-Server ein und folgen dem OAuth-Ablauf.
 
 Ist der Login nicht möglich, beschafft sich der Agent keinen anderen Zugang, sondern meldet, dass `notes` nicht autorisiert ist.
 
