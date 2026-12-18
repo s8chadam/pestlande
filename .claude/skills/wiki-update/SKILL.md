@@ -5,7 +5,7 @@ description: Gibt eine Changelog-Übersicht, was sich in den Pestlande-Notizen (
 
 # Wiki-Update der letzten x Tage
 
-Liefert eine Übersicht der neuen und geänderten Seiten im Docmost-Wiki. Nur lesen, nie schreiben.
+Liefert eine Übersicht der neuen und geänderten Seiten im Docmost-Space Pestlande („Pestilentia Mycotia“, Slug `PM`). Andere Spaces werden nie betrachtet. Nur lesen, nie schreiben.
 
 ## Eingabe
 
@@ -14,16 +14,15 @@ Liefert eine Übersicht der neuen und geänderten Seiten im Docmost-Wiki. Nur le
 
 ## Ablauf
 
-1. `docmost_list_spaces` aufrufen. Alle Spaces einbeziehen, auf die der Account Zugriff hat.
-2. Pro Space `docmost_recent_pages` mit dem Space-Slug aufrufen. Alle Aufrufe parallel.
-3. Pro Space Seiten mit `updatedAt` innerhalb des Fensters behalten, den Rest verwerfen.
-4. Jeder Aufruf liefert höchstens 20 Seiten, absteigend nach `updatedAt`. Liegt auch die letzte der 20 noch im Fenster, ist die Liste abgeschnitten. Dann fehlende Seiten mit `docmost_search` (Stichworte aus bekannten Bereichen wie Session, Mission, Stat Block) nachsuchen und dem Nutzer sagen, dass die Liste unvollständig sein kann.
-5. Pro Seite entscheiden, ob sie neu oder geändert ist:
+1. `docmost_recent_pages` mit `space: "PM"` aufrufen. Nie ohne Space-Angabe, sonst kommen Seiten anderer Spaces.
+2. Seiten mit `updatedAt` innerhalb des Fensters behalten, den Rest verwerfen. Seiten, deren URL nicht unter `/s/PM/` liegt, verwerfen.
+3. Der Aufruf liefert höchstens 20 Seiten, absteigend nach `updatedAt`. Liegt auch die letzte der 20 noch im Fenster, ist die Liste abgeschnitten. Dann fehlende Seiten mit `docmost_search` nachsuchen, Treffer auf `/s/PM/` beschränken, und dem Nutzer sagen, dass die Liste unvollständig sein kann.
+4. Pro Seite entscheiden, ob sie neu oder geändert ist:
    - Die Seiten-ID ist eine UUIDv7. Die ersten 12 Hex-Zeichen (ohne Bindestrich) sind der Erstellzeitpunkt in Millisekunden seit Epoch. Liegt er im Fenster, ist die Seite neu, sonst geändert.
    - Berechnung: `date -u -r $(( 0x<12 Hex-Zeichen> / 1000 )) +%F`
    - Bei Seiten, die aus Trilium importiert wurden, kann der ID-Zeitpunkt der Importzeitpunkt sein. Das ist für die Einordnung akzeptabel.
-6. Für Seiten, bei denen der Titel allein nicht erklärt, was sich getan hat, die Seite mit `docmost_get_page` lesen und in einem Satz sagen, worum es geht. Inhalt von Änderungen kann nicht verglichen werden, denn Docmost liefert hier keine Versionshistorie. Nie behaupten, was genau geändert wurde, wenn es nur der Titel und das Datum hergeben.
-7. Eltern-Titel aus `docmost_get_page` zur Einordnung nutzen, wenn ein Titel allein mehrdeutig ist (zum Beispiel "Inventory", "Rulings").
+5. Für Seiten, bei denen der Titel allein nicht erklärt, was sich getan hat, die Seite mit `docmost_get_page` lesen und in einem Satz sagen, worum es geht. Inhalt von Änderungen kann nicht verglichen werden, denn Docmost liefert hier keine Versionshistorie. Nie behaupten, was genau geändert wurde, wenn es nur der Titel und das Datum hergeben.
+6. Eltern-Titel aus `docmost_get_page` zur Einordnung nutzen, wenn ein Titel allein mehrdeutig ist (zum Beispiel "Rulings").
 
 ## Ausgabe
 
@@ -32,22 +31,23 @@ Deutsch, knapp. Aufbau:
 ```
 ## Wiki-Update: <von> bis <bis> (<x> Tage)
 
-<ein Satz: Anzahl neuer und geänderter Seiten, Anzahl Spaces>
+<ein Satz: Anzahl neuer und geänderter Seiten>
 
-### <Space-Name>
 **Neu**
-- [Titel](/s/<space-slug>/p/<slugId>) — <Datum>, <ein Satz worum es geht>
+- [Titel](/s/PM/p/<slugId>) — <Datum>, <ein Satz worum es geht>
+
 **Geändert**
-- [Titel](/s/<space-slug>/p/<slugId>) — <Datum>, <Elternseite oder Einordnung>
+- [Titel](/s/PM/p/<slugId>) — <Datum>, <Elternseite oder Einordnung>
 ```
 
-- Spaces ohne Treffer weglassen. Gibt es insgesamt keine, das in einem Satz sagen.
+- Gibt es keine Treffer, das in einem Satz sagen.
 - Neueste Seiten zuerst.
 - Seiten derselben Elternseite, die am selben Tag entstanden sind, zu einer Zeile zusammenfassen (zum Beispiel "Session-Notizen 02, 06, 09").
-- Links im Format `[Titel](/s/<space-slug>/p/<slugId>)`.
+- Links im Format `[Titel](/s/PM/p/<slugId>)`.
 
 ## Regeln
 
 - Nur lesen. Keine Seite anlegen, ändern, verschieben oder löschen.
-- Der Space `DDN` ist privates GM-Material. Die Übersicht bleibt im Chat und wird nicht in einen öffentlichen Space geschrieben.
+- Nur der Space `PM` zählt. Seiten aus `dnd`, `DDN`, `general` oder anderen Spaces erscheinen nicht in der Übersicht, auch wenn sie in den Tool-Ergebnissen auftauchen.
+- Die Übersicht bleibt im Chat und wird nicht ins Wiki geschrieben.
 - Ist `notes` nicht autorisiert, das melden und keinen anderen Zugang beschaffen.

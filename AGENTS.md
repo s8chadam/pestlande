@@ -2,6 +2,10 @@
 
 Das Campaign-Wiki läuft auf Docmost unter `https://notes.chadam.saarland`. Agents greifen nicht direkt darauf zu, sondern über den MCP-Server `notes`.
 
+## Fokus: nur der Space Pestlande
+
+Dieses Repository dreht sich ausschließlich um den Docmost-Space „Pestilentia Mycotia“ (Slug `PM`, kurz Pestlande). Alle Lese- und Schreibzugriffe, Suchen und Übersichten beziehen sich nur auf diesen Space. Die anderen Spaces (`dnd`, `DDN`, `general`) werden nicht betrachtet, auch wenn der MCP-Server `notes` sie technisch erreichen kann. Tools immer mit dem Space-Slug `PM` aufrufen, wo sie einen Space annehmen.
+
 ## Adressen
 
 | Dienst | Adresse | Anmeldung |
