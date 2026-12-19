@@ -75,12 +75,23 @@ Die Seiten im Wiki tragen eine Statuszeile. Sie sagt, wie verbindlich ein Inhalt
 | Kanon | Gilt das? Ja, fest. | Gehört garantiert zur Welt. Nur der Product Owner setzt oder bestätigt das. |
 | Entwurf | Gilt das? Vorerst ja. | Aktuelle Fassung des Erstellers, damit wird gearbeitet, kann sich noch ändern. |
 | Idee | Gilt das? Noch nicht. | Vorschlag oder Brainfart, über den noch niemand entschieden hat. |
-| Offen | Was gilt? Unbekannt. | Frage oder Lücke ohne Antwort, auch bewusst offen gelassen. |
-| Data | Sagt das etwas über die Welt aus? Nicht verbindlich. | Nur abgelegt: unsortiert oder irrelevant, zum Beispiel Protokolle, Rohnotizen und Material. |
+| Offen | Was gilt? Unbekannt. | Frage oder Lücke ohne Antwort, auch bewusst offen gelassen, zum Beispiel eine noch leere Themenseite. |
+| Data | Sagt das etwas über die Welt aus? Nicht verbindlich. | Nur hineinkopiertes Rohmaterial, unsortiert oder irrelevant, zum Beispiel Protokolle und Rohnotizen. Nie für leere Seiten oder Übersichten. |
+| Struktur | Gliedert das nur das Wiki? Ja. | Ordner- und Übersichtsseiten, die für den Aufbau da sein müssen, zum Beispiel Lore, Rulings oder Wesen und Monster. |
 
-Jeder Status kann für eine Seite oder einen Abschnitt gelten. Hat eine Seite gemischte Abschnitte, nennt die Kopfzeile den Status des Hauptinhalts, die abweichenden Abschnitte sind einzeln markiert.
+Struktur gilt nur für ganze Seiten, alle anderen Status für eine Seite oder einen Abschnitt. Hat eine Seite gemischte Abschnitte, nennt die Kopfzeile den Status des Hauptinhalts, die abweichenden Abschnitte sind einzeln markiert.
 
 Das Wiki erwähnt außerdem einen Review-Status, legt dafür aber keine Werte fest. Keine eigenen Werte erfinden, weder dafür noch für die Statuszeile.
+
+## Pflicht: jede Seite hat einen gepflegten Status
+
+Keine Ausnahme, auch nicht für Übersichtsseiten, Bildseiten und leere Seiten.
+
+- Der Inhalt jeder neuen Seite und jedes Ersetzens beginnt mit der Kopfzeile. Das gilt für `docmost_create_page` und `docmost_update_page`.
+- `prepend` nur, um eine fehlende Kopfzeile einzufügen, damit nie etwas über ihr steht.
+- Nach jedem Schreiben oder Wiederherstellen die Seite erneut lesen und prüfen, dass die erste Zeile Status und aktuellen `Stand` nennt. Fehlt das, sofort korrigieren.
+- Fällt beim Arbeiten eine Seite ohne Kopfzeile auf, etwa in der Weboberfläche angelegt, das melden, den Status erfragen und die Zeile ergänzen.
+- Passt der Status nicht mehr zum Inhalt, etwa weil eine leere oder reine Strukturseite Inhalt bekommt, den neuen Status erfragen.
 
 ## Schreibweise
 
@@ -92,7 +103,7 @@ Das Wiki erwähnt außerdem einen Review-Status, legt dafür aber keine Werte fe
 ## Status beim Anlegen und Ändern erfragen
 
 - Vor jedem Anlegen einer Seite und vor jeder inhaltlichen Änderung fragen: „In welchem Status soll ich das hinzufügen bzw. bearbeiten?“
-- Als Optionen immer alle fünf anbieten: Kanon, Entwurf, Idee, Offen und Data. Fasst der Auswahldialog des Clients nicht alle, als Liste im Chat fragen.
+- Als Optionen immer alle sechs anbieten: Kanon, Entwurf, Idee, Offen, Data und Struktur. Fasst der Auswahldialog des Clients nicht alle, als Liste im Chat fragen.
 - Beim Ändern den bisherigen Status nennen.
 - Hat der Nutzer den Status im Auftrag schon genannt, nicht noch einmal fragen.
 - Ohne Antwort nichts schreiben und keinen Status raten.

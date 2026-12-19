@@ -1,4 +1,5 @@
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -6,6 +7,10 @@ REQUIRED_PLAN_KEYS = ("planId", "version", "source", "summary", "changes")
 REQUIRED_CHANGE_KEYS = ("id", "type", "title", "rationale", "evidence")
 ALLOWED_TYPES = ("update", "create", "move", "trash", "restore")
 PLACEHOLDER = "__PLAN_JSON__"
+PAGE_STATUSES = ("Kanon", "Entwurf", "Idee", "Offen", "Data", "Struktur")
+STATUS_LINE_PATTERN = re.compile(
+    rf"\*\*Status:\*\* (?:{'|'.join(PAGE_STATUSES)}) \(Stand \d{{4}}-\d{{2}}-\d{{2}}\)"
+)
 
 
 def validate(plan):
@@ -28,6 +33,8 @@ def validate(plan):
             raise SystemExit(f"Änderung {change['id']}: before und after sind für update Pflicht")
         if change["type"] == "create" and "after" not in change:
             raise SystemExit(f"Änderung {change['id']}: after ist für create Pflicht")
+        if change["type"] in ("update", "create") and not STATUS_LINE_PATTERN.match(change["after"]):
+            raise SystemExit(f"Änderung {change['id']}: after muss mit einer gültigen Statuszeile beginnen")
 
 
 def main():

@@ -70,6 +70,7 @@ Der Nutzer erwartet hier die volle Analyse. Kein Abkürzen, kein Raten.
 ```
 
    `pageUrl` ist bei `update`, `move`, `trash`, `restore` Pflicht, `parentUrl` bei `create` und `move`. IDs fortlaufend `c1`, `c2`, …
+   Jedes `after` beginnt mit der Kopfzeile `**Status:** <Status> (Stand JJJJ-MM-TT)` nach den Regeln aus `AGENTS.md`. Das Render-Skript lehnt den Plan sonst ab.
 2. Rendern: `python3 -I <skill-verzeichnis>/scripts/render.py <arbeitsverzeichnis>/plan.json`. Das Skript prüft den Plan und schreibt `review-v<version>.html` daneben. Meldet es einen Fehler, den Plan korrigieren.
 3. Die Seite dem Nutzer zeigen, damit er sie wirklich sieht: in T3 Code mit `html_preview` auf die Datei, sonst `open <datei>`. Den Pfad nennen.
 4. Im Chat nur ein bis zwei Sätze und die Anzahl der Änderungen nach Typ. Den Inhalt der Änderungen nicht im Chat wiederholen.

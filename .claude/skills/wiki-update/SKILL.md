@@ -23,6 +23,7 @@ Liefert eine Übersicht der neuen und geänderten Seiten im Docmost-Space Pestla
    - Bei Seiten, die aus Trilium importiert wurden, kann der ID-Zeitpunkt der Importzeitpunkt sein. Das ist für die Einordnung akzeptabel.
 5. Für Seiten, bei denen der Titel allein nicht erklärt, was sich getan hat, die Seite mit `docmost_get_page` lesen und in einem Satz sagen, worum es geht. Inhalt von Änderungen kann nicht verglichen werden, denn Docmost liefert hier keine Versionshistorie. Nie behaupten, was genau geändert wurde, wenn es nur der Titel und das Datum hergeben.
 6. Eltern-Titel aus `docmost_get_page` zur Einordnung nutzen, wenn ein Titel allein mehrdeutig ist (zum Beispiel "Rulings").
+7. Jede Seite im Fenster mit `docmost_get_page` prüfen. Beginnt sie nicht mit einer gültigen Statuszeile nach `AGENTS.md`, unter **Ohne Status** auflisten.
 
 ## Ausgabe
 
@@ -38,6 +39,9 @@ Deutsch, knapp. Aufbau:
 
 **Geändert**
 - [Titel](/s/PM/p/<slugId>) — <Datum>, <Elternseite oder Einordnung>
+
+**Ohne Status** (nur wenn es solche Seiten gibt)
+- [Titel](/s/PM/p/<slugId>)
 ```
 
 - Gibt es keine Treffer, das in einem Satz sagen.
