@@ -63,3 +63,7 @@ Ist der Login nicht möglich, beschafft sich der Agent keinen anderen Zugang, so
 - Privates Material nie in einen öffentlichen Space kopieren.
 - Links zwischen Seiten haben die Form `[Titel](/s/<space-slug>/p/<slugId>)`.
 - Einen vorhandenen Titel aktualisieren statt eine Dublette anzulegen.
+
+# Fertigkeitenbaum
+
+Der gemeinsame Skillgraph liegt nicht im Wiki, sondern in der App `pestlande-skills` (Browser: `https://pestlande-skills.chadam.saarland`, MCP `pestlande-skills`). Bedienung steht im Skill `skilltree`. Der Quellcode liegt im Repository `chadam.saarland/pestlande-skills`.
