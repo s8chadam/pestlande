@@ -109,6 +109,19 @@ Beispiel: neuer Ast mit einer Bedingung, danach eine Anpassung mit Versionsprüf
 }
 ```
 
+### Barrieren (`requires`)
+
+Eine Barriere ist eine Liste von Eigenschaften an einer Verbindung. Ein Charakter darf nur entlang, wenn er **alle** hat. Ungerichtete Verbindungen sind in beide Richtungen gesperrt.
+
+- Setzen oder ändern mit `upsert_edge`: `{ "op": "upsert_edge", "source": "pilger", "target": "templer-pilgerschutz", "requires": ["Getauft"] }`. `[]` entfernt die Barriere, ohne Angabe bleibt sie.
+- Vorhandene Namen stehen in `skills_overview` unter `barrierTraits`. Schreibweise genau übernehmen.
+- Eine Barriere um eine Gruppe gehört an **jede** Verbindung, die von außen in die Gruppe führt, sonst führt ein Weg herum.
+- `condition` ist freier Text für den Spielleiter und sperrt in der App nichts.
+
+### Erreichbarkeit
+
+Jede Fertigkeit muss von **jedem** Einstiegspunkt aus erreichbar sein. Wege führen nicht durch andere Einstiegspunkte, Barrieren gelten als überwindbar. `skills_validate` meldet Verstöße als `unreachable_from_<start>`; nach jeder Änderung prüfen.
+
 Typische Fehler und was sie bedeuten: `409` bei `expectedVersion` heißt, jemand hat die Fertigkeit inzwischen geändert (neu lesen). `409 Nothing changed` heißt, der Baum sieht schon so aus. `404 ... does not exist` heißt, eine Fertigkeit fehlt noch (erst anlegen, dann verbinden). `400` nennt das fehlerhafte Feld.
 
 ## Regeln
