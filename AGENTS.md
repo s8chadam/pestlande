@@ -64,6 +64,58 @@ Ist der Login nicht möglich, beschafft sich der Agent keinen anderen Zugang, so
 - Links zwischen Seiten haben die Form `[Titel](/s/<space-slug>/p/<slugId>)`.
 - Einen vorhandenen Titel aktualisieren statt eine Dublette anzulegen.
 
+# Status der Seiten
+
+Die Seiten im Wiki tragen eine Statuszeile. Sie sagt, wie verbindlich ein Inhalt ist. Agents beachten sie beim Lesen und pflegen sie beim Schreiben. Maßgeblich im Wiki ist [Arbeitsweise und Status](/s/PM/p/L2ZUawNHwN).
+
+## Inventar
+
+| Status | Frage, die er beantwortet | Bedeutung |
+| --- | --- | --- |
+| Kanon | Gilt das? Ja, fest. | Gehört garantiert zur Welt. Nur der Product Owner setzt oder bestätigt das. |
+| Entwurf | Gilt das? Vorerst ja. | Aktuelle Fassung des Erstellers, damit wird gearbeitet, kann sich noch ändern. |
+| Idee | Gilt das? Noch nicht. | Vorschlag oder Brainfart, über den noch niemand entschieden hat. |
+| Offen | Was gilt? Unbekannt. | Frage oder Lücke ohne Antwort, auch bewusst offen gelassen. |
+| Data | Sagt das etwas über die Welt aus? Nicht verbindlich. | Nur abgelegt: unsortiert oder irrelevant, zum Beispiel Protokolle, Rohnotizen und Material. |
+
+Jeder Status kann für eine Seite oder einen Abschnitt gelten. Hat eine Seite gemischte Abschnitte, nennt die Kopfzeile den Status des Hauptinhalts, die abweichenden Abschnitte sind einzeln markiert.
+
+Das Wiki erwähnt außerdem einen Review-Status, legt dafür aber keine Werte fest. Keine eigenen Werte erfinden, weder dafür noch für die Statuszeile.
+
+## Schreibweise
+
+- Kopfzeile ganz oben auf der Seite: `**Status:** Entwurf (Stand JJJJ-MM-TT)`
+- Abschnitt mit abweichendem oder eigenem Status, direkt unter der Überschrift oder vor dem Block: `**Status: Idee**`
+- Eine Abschnittsmarke gilt vor der Kopfzeile. Vorhandene Schreibweisen wie `_Status: Idee_` bleiben gültig.
+- `Stand` ist das Datum der letzten Änderung an Inhalt oder Status, ermittelt mit `date`.
+
+## Status beim Anlegen und Ändern erfragen
+
+- Vor jedem Anlegen einer Seite und vor jeder inhaltlichen Änderung fragen: „In welchem Status soll ich das hinzufügen bzw. bearbeiten?“
+- Als Optionen immer alle fünf anbieten: Kanon, Entwurf, Idee, Offen und Data. Fasst der Auswahldialog des Clients nicht alle, als Liste im Chat fragen.
+- Beim Ändern den bisherigen Status nennen.
+- Hat der Nutzer den Status im Auftrag schon genannt, nicht noch einmal fragen.
+- Ohne Antwort nichts schreiben und keinen Status raten.
+- Sammelläufe wie `talk-to-wiki` schlagen den Status pro Änderung im Plan vor. Die Freigabe des Plans beantwortet die Frage.
+- Reine Verschiebungen, Tippfehler und Link-Korrekturen lassen den Status unverändert, ohne Nachfrage.
+
+## Hochstufen, zum Beispiel „mach diese Idee kanon“
+
+1. Seite lesen und klären, welche Seite, welcher Abschnitt oder welche Punkte gemeint sind. Ist das nicht eindeutig, nachfragen.
+2. Kanon setzt nur der Product Owner, also der Weltersteller. Ist unklar, ob der Nutzer das ist, vorher fragen.
+3. Nur das Gemeinte hochstufen. Sind einzelne Punkte eines Blocks gemeint, bekommen sie einen eigenen Block mit `**Status: Kanon**`, der Rest behält seinen Status.
+4. Soll eine ganze Seite Kanon werden und sie enthält noch Ideen oder offene Punkte, fragen, ob diese mit hochgestuft werden.
+5. Die Kopfzeile nennt Kanon nur, wenn die ganze Seite Kanon ist. Sonst behält sie den Status des übrigen Hauptinhalts.
+6. `Stand` aktualisieren, speichern und die Seite zur Kontrolle erneut lesen.
+
+Für jeden anderen Statuswechsel gilt derselbe Ablauf.
+
+## Status beim Lesen beachten
+
+- Nur ausdrücklich als Kanon markierte Inhalte sind Kanon. Seiten und Abschnitte ohne Statuszeile gelten als nicht Kanon.
+- In Antworten, Zusammenfassungen und abgeleiteten Texten den Status nennen und Ideen, offene Punkte oder Data nicht als Fakten darstellen.
+- Bei „nur Kanon“ nur Markiertes liefern, notfalls eine leere Antwort.
+
 # Fertigkeitenbaum
 
 Der gemeinsame Skillgraph liegt nicht im Wiki, sondern in der App `pestlande-skills` (Browser: `https://pestlande-skills.chadam.saarland`, MCP `pestlande-skills`). Bedienung steht im Skill `skilltree`. Der Quellcode liegt im Repository `chadam.saarland/pestlande-skills`.
