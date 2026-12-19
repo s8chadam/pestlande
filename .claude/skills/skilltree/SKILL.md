@@ -9,13 +9,21 @@ Der Baum ist ein Graph: Knoten sind Fertigkeiten, Kanten verbinden sie. Charakte
 
 Ansicht im Browser: `https://pestlande-skills.chadam.saarland` (nur lesen, Zeitleiste für die Historie). Geschrieben wird ausschließlich über den MCP `pestlande-skills`.
 
-## Verbinden
+## MCP einrichten
 
-```bash
-claude mcp add --transport http pestlande-skills https://mcp-pestlande-skills.chadam.saarland/mcp
-```
+Voraussetzung: ein Pangolin-Konto mit der Rolle `pestlande-skills-mcp` (Schreiben und Lesen über den MCP) und `pestlande-skills` (Ansicht im Browser). Die Rollen vergibt der Admin.
 
-Danach in einer interaktiven Sitzung `/mcp` öffnen, `pestlande-skills` wählen und im Browser mit dem Pangolin-Login anmelden. Dafür braucht das Konto die Rolle `pestlande-skills-mcp`, fürs Ansehen im Browser die Rolle `pestlande-skills`. Fehlt die Rolle oder klappt der Login nicht, meldet der Agent das und sucht keinen anderen Zugang.
+1. Server eintragen:
+
+   ```bash
+   claude mcp add --transport http pestlande-skills https://mcp-pestlande-skills.chadam.saarland/mcp
+   ```
+
+   Andere MCP-Clients tragen dieselbe Adresse als Streamable-HTTP-Server ein und folgen dem OAuth-Ablauf.
+2. In einer interaktiven Sitzung `/mcp` öffnen, `pestlande-skills` wählen und anmelden. Der Browser öffnet den Pangolin-Login, danach eine Seite „Zugriff erlauben“. Bestätigen.
+3. Prüfen: `skills_overview` aufrufen. Kommt eine Zusammenfassung des Baums, steht die Verbindung.
+
+Die Anmeldung gilt höchstens 7 Tage, danach neu anmelden. Meldet die Anmeldeseite „darf diesen MCP nicht verbinden“, fehlt die Rolle `pestlande-skills-mcp`. Dann beschafft sich der Agent keinen anderen Zugang, sondern meldet, dass der MCP nicht autorisiert ist.
 
 ## Begriffe
 
@@ -36,6 +44,50 @@ Danach in einer interaktiven Sitzung `/mcp` öffnen, `pestlande-skills` wählen 
 3. Eine Idee als Entwurf im Chat zeigen: Namen, Art, Wirkung, Kosten und wohin sie führt. Erst auf Aufforderung schreiben.
 4. Mit `skills_commit` in einem Stapel schreiben. Die Reihenfolge zählt: erst Knoten, dann Kanten. Die Begründung (`message`) sagt in einem Satz, warum, damit das Team sie im Verlauf versteht.
 5. `skills_validate` aufrufen und Hinweise beheben.
+
+## Tools
+
+Alle Tools wirken im Namen des angemeldeten Users. Lesen ändert nichts.
+
+| Tool | Eingabe | Liefert und wann nutzen |
+| --- | --- | --- |
+| `skills_overview` | – | Einstieg: Zahl der Fertigkeiten und Verbindungen, Zahl je Art und Gruppe, Einstiegspunkte, die letzten 5 Revisionen, offene Prüfhinweise. Immer zuerst. |
+| `skills_get_graph` | `at?` Revisionsnummer, `group?`, `fullText?` | Alle Fertigkeiten und Verbindungen. Mit `group` nur ein Bereich, mit `at` ein früherer Stand. Beschreibungen sind auf 160 Zeichen gekürzt, außer `fullText: true`. |
+| `skills_get_node` | `id` | Eine Fertigkeit komplett mit `version`, ihre Nachbarn samt Bedingungen und die Revisionen, die sie berührt haben. Vor jeder Änderung nutzen. |
+| `skills_search` | `query` | Treffer in Kennung, Name, Beschreibung, Schlagwörtern und Gruppe, höchstens 25. Vor dem Anlegen, um Dubletten zu vermeiden. |
+| `skills_history` | `limit?`, `before?`, `actor?` | Revisionen, neueste zuerst. `before` blättert zurück, `actor` filtert nach Autor. |
+| `skills_get_revision` | `id` | Vorher und Nachher jeder Fertigkeit und Verbindung einer Revision. Vor einem Revert lesen. |
+| `skills_validate` | – | Prüfhinweise: kein Einstiegspunkt, unerreichbare, isolierte, unbeschriebene, doppelt benannte Fertigkeiten. |
+| `skills_commit` | `message`, `operations` (1 bis 200) | Schreibt alle Operationen atomar als eine Revision. Schlägt eine fehl, wird nichts gespeichert. |
+| `skills_revert` | `revision`, `message?` | Macht eine Revision durch eine neue Revision rückgängig. |
+
+### Operationen in `skills_commit`
+
+Sie laufen der Reihe nach. Jede hat ein Feld `op`:
+
+| `op` | Felder | Wirkung |
+| --- | --- | --- |
+| `upsert_node` | `id`, dazu `name`, `kind`, `group`, `description`, `tags`, `cost`, `x`, `y`, `expectedVersion` | Legt an oder ändert. Beim Anlegen sind `name` und `kind` Pflicht. Beim Ändern bleibt unverändert, was fehlt. `group: null` leert die Gruppe. `cost` 0 bis 99, Standard 1. |
+| `delete_node` | `id`, `expectedVersion?` | Löscht die Fertigkeit und alle ihre Verbindungen. |
+| `upsert_edge` | `source`, `target`, `directed?`, `condition?` | Verbindet zwei vorhandene Fertigkeiten. Standard ungerichtet. `condition: null` leert die Bedingung. |
+| `delete_edge` | `source`, `target` | Entfernt die Verbindung zwischen den beiden. |
+
+Beispiel: neuer Ast mit einer Bedingung, danach eine Anpassung mit Versionsprüfung.
+
+```json
+{
+  "message": "Neuer Ast Moorjagd an Wildnis, damit Jäger eine Spezialisierung haben",
+  "operations": [
+    { "op": "upsert_node", "id": "moorjagd", "name": "Moorjagd", "kind": "notable", "group": "Wilde Wesen", "cost": 2,
+      "description": "+2 auf Spurenlesen im Moor. Einmal pro Rast darfst du eine verpatzte Probe wiederholen.", "tags": ["jagd"] },
+    { "op": "upsert_edge", "source": "wild-spuren", "target": "moorjagd" },
+    { "op": "upsert_edge", "source": "wild-veelen-schatten", "target": "moorjagd", "condition": "Nur mit Zustimmung der Spielleitung" },
+    { "op": "upsert_node", "id": "wild-spuren", "description": "+2 auf das Verfolgen von Wesen.", "expectedVersion": 3 }
+  ]
+}
+```
+
+Typische Fehler und was sie bedeuten: `409` bei `expectedVersion` heißt, jemand hat die Fertigkeit inzwischen geändert (neu lesen). `409 Nothing changed` heißt, der Baum sieht schon so aus. `404 ... does not exist` heißt, eine Fertigkeit fehlt noch (erst anlegen, dann verbinden). `400` nennt das fehlerhafte Feld.
 
 ## Regeln
 
