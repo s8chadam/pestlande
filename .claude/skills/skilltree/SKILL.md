@@ -67,7 +67,7 @@ Sie laufen der Reihe nach. Jede hat ein Feld `op`:
 
 | `op` | Felder | Wirkung |
 | --- | --- | --- |
-| `upsert_node` | `id`, dazu `name`, `kind`, `group`, `description`, `tags`, `cost`, `x`, `y`, `expectedVersion` | Legt an oder ändert. Beim Anlegen sind `name` und `kind` Pflicht. Beim Ändern bleibt unverändert, was fehlt. `group: null` leert die Gruppe. `cost` 0 bis 99, Standard 1. |
+| `upsert_node` | `id`, dazu `name`, `kind`, `group`, `description`, `tags`, `cost`, `direction`, `x`, `y`, `expectedVersion` | Legt an oder ändert. Beim Anlegen sind `name` und `kind` Pflicht. Beim Ändern bleibt unverändert, was fehlt. `group: null` leert die Gruppe. `cost` 0 bis 99, Standard 1. |
 | `delete_node` | `id`, `expectedVersion?` | Löscht die Fertigkeit und alle ihre Verbindungen. |
 | `upsert_edge` | `source`, `target`, `directed?`, `condition?` | Verbindet zwei vorhandene Fertigkeiten. Standard ungerichtet. `condition: null` leert die Bedingung. |
 | `delete_edge` | `source`, `target` | Entfernt die Verbindung zwischen den beiden. |
@@ -87,6 +87,28 @@ Beispiel: neuer Ast mit einer Bedingung, danach eine Anpassung mit Versionsprüf
 }
 ```
 
+### Richtung eines Asts (`direction`)
+
+`direction` sagt, wohin eine Fertigkeit von ihrer verbundenen Nachbarin aus im Bild wachsen soll: `oben`, `oben-rechts`, `rechts`, `unten-rechts`, `unten`, `unten-links`, `links`, `oben-links` oder Grad im Uhrzeigersinn ab oben (0 bis 360).
+
+- **Neuer Ast:** Die Richtung nur an der ersten Fertigkeit angeben. Weitere neue Fertigkeiten, die im selben Commit dahinter hängen, laufen in dieselbe Richtung weiter. Eigene `direction` an einer späteren lässt den Ast abknicken.
+- **Verschieben:** An einer vorhandenen Fertigkeit `direction` angeben, sie rückt von ihrer zur Mitte hin liegenden Nachbarin aus dorthin. Für einen ganzen Ast alle Fertigkeiten von innen nach außen in einem Commit angeben.
+- Ist der Platz belegt, weicht der Server seitlich oder weiter nach außen aus.
+- `skills_overview` zeigt unter `groupDirections`, in welcher Richtung jede Gruppe liegt. Sagt der Mensch „Richtung Myzel“, diesen Wert nehmen.
+- `direction` und `x`/`y` nie zusammen.
+
+```json
+{
+  "message": "Moorjagd als Ast nach oben rechts",
+  "operations": [
+    { "op": "upsert_node", "id": "moorjagd-1", "name": "Moorpfade", "kind": "small", "direction": "oben-rechts" },
+    { "op": "upsert_node", "id": "moorjagd-2", "name": "Moorjagd", "kind": "notable" },
+    { "op": "upsert_edge", "source": "wild-spuren", "target": "moorjagd-1" },
+    { "op": "upsert_edge", "source": "moorjagd-1", "target": "moorjagd-2" }
+  ]
+}
+```
+
 Typische Fehler und was sie bedeuten: `409` bei `expectedVersion` heißt, jemand hat die Fertigkeit inzwischen geändert (neu lesen). `409 Nothing changed` heißt, der Baum sieht schon so aus. `404 ... does not exist` heißt, eine Fertigkeit fehlt noch (erst anlegen, dann verbinden). `400` nennt das fehlerhafte Feld.
 
 ## Regeln
@@ -95,7 +117,7 @@ Typische Fehler und was sie bedeuten: `409` bei `expectedVersion` heißt, jemand
 - Beim Anlegen sind `name` und `kind` Pflicht. Beim Ändern gilt nur, was angegeben wird, alles andere bleibt.
 - Beim Ändern bestehender Fertigkeiten `expectedVersion` aus `skills_get_node` mitgeben. Meldet der Server einen Versionskonflikt, hat jemand gleichzeitig geändert: neu lesen, Änderung prüfen, erneut versuchen. Nie blind überschreiben.
 - Jede Fertigkeit braucht einen Weg von einem Einstiegspunkt. Ein neuer Ast hängt immer an etwas Bestehendem.
-- Koordinaten (`x`, `y`) weglassen. Der Server platziert neue Fertigkeiten selbst in der Nähe ihrer Nachbarn. Nur setzen, wenn ein Mensch es ausdrücklich will.
+- Koordinaten (`x`, `y`) weglassen. Ohne Angabe platziert der Server neue Fertigkeiten selbst in der Nähe ihrer Nachbarn. Soll ein Ast in eine bestimmte Richtung wachsen, `direction` nutzen (siehe unten). `x` und `y` nur setzen, wenn ein Mensch es ausdrücklich will.
 - Texte deutsch, Wirkung als regeltauglicher Satz („+1 auf Proben mit Jagd“). Keine Werte erfinden, die nicht aus dem Gespräch oder dem Wiki kommen. Im Zweifel fragen.
 - Löschen entfernt auch alle Kanten der Fertigkeit. Vorher `skills_get_node` lesen und dem Menschen sagen, was wegfällt.
 - Fehler zurücknehmen mit `skills_revert` auf die Revisionsnummer. Das legt eine neue Revision an, die Historie bleibt vollständig. Vorher `skills_get_revision` lesen, denn spätere Änderungen an denselben Fertigkeiten werden überschrieben.
