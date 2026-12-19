@@ -67,3 +67,7 @@ Ist der Login nicht möglich, beschafft sich der Agent keinen anderen Zugang, so
 # Fertigkeitenbaum
 
 Der gemeinsame Skillgraph liegt nicht im Wiki, sondern in der App `pestlande-skills` (Browser: `https://pestlande-skills.chadam.saarland`, MCP `pestlande-skills`). Bedienung steht im Skill `skilltree`. Der Quellcode liegt im Repository `chadam.saarland/pestlande-skills`.
+
+# Concept Art
+
+Bilder und Concept Art entstehen über den Skill in `.claude/skills/concept-art/SKILL.md`. Er gibt den festen Artstyle vor. Agents ohne Skill-Unterstützung lesen die Datei und folgen ihr.
