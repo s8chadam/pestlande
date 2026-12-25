@@ -134,3 +134,8 @@ Der gemeinsame Skillgraph liegt nicht im Wiki, sondern in der App `pestlande-ski
 # Concept Art
 
 Bilder und Concept Art entstehen über den Skill in `.claude/skills/concept-art/SKILL.md`. Er gibt den festen Artstyle vor. Agents ohne Skill-Unterstützung lesen die Datei und folgen ihr.
+
+## Commit messages
+
+Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/): `<type>(<optional scope>): <description>`.
+Types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`. Mark breaking changes with `!` or a `BREAKING CHANGE:` footer.
